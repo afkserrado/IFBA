@@ -1,8 +1,7 @@
-"""Módulo responsável pela comunicação com o Ollama e salvamento do JSON gerado."""
+"""Módulo responsável pela comunicação com o Ollama."""
 
 from datetime import datetime
 import json
-from pathlib import Path
 import re
 import urllib.error
 import urllib.request
@@ -15,7 +14,6 @@ from config import (
     TIMEOUT_REQUISICAO,
     TOP_K_PADRAO,
     TOP_P_PADRAO,
-    obter_pasta_downloads,
 )
 
 def detectar_servidor_ativo(
@@ -193,25 +191,3 @@ def consultar_ollama(
             f"A resposta do modelo '{modelo}' não pôde ser convertida em JSON válido.{aviso_limite}\n"
             f"Conteúdo recebido:\n{texto_final or '[vazio]'}"
         ) from erro_json
-
-def salvar_resultado_json(dados: dict, identificador_documento: str) -> Path:
-    """Salva o dicionário gerado como arquivo .json na pasta Downloads do sistema.
-
-    Args:
-        dados: Dicionário com os campos gerados/extraídos pela IA.
-        identificador_documento: Prefixo identificador do tipo de documento
-            (ex: 'entendimento_objeto').
-
-    Returns:
-        Caminho completo (Path) do arquivo .json salvo em Downloads.
-    """
-    pasta_downloads = obter_pasta_downloads()
-    nome_base = identificador_documento.strip() or "resultado"
-    carimbo_tempo = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-    caminho_saida = pasta_downloads / f"{nome_base}_{carimbo_tempo}.json"
-
-    conteudo_json = json.dumps(dados, indent=2, ensure_ascii=False)
-    caminho_saida.write_text(conteudo_json, encoding="utf-8")
-
-    return caminho_saida

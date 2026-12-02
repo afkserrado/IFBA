@@ -1,12 +1,13 @@
 """Ponto de entrada e interface gráfica (Tkinter) do extrator de documentos de auditoria."""
 
+from datetime import datetime
 import json
 from pathlib import Path
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from cliente_ollama import consultar_ollama, detectar_servidor_ativo, salvar_resultado_json
+from cliente_ollama import consultar_ollama, detectar_servidor_ativo
 from config import (
     FONTES_OLLAMA,
     TEMPERATURA_PADRAO,
@@ -408,7 +409,7 @@ class AplicacaoAuditoria(tk.Tk): # Herda de tk.Tk
             )
 
             # 4. Salvamento automático na pasta Downloads
-            caminho_json_salvo = salvar_resultado_json(
+            caminho_json_salvo = self._salvar_resultado_json(
                 dados_extraidos,
                 tipo_documento.name.lower(),
             )
@@ -418,6 +419,28 @@ class AplicacaoAuditoria(tk.Tk): # Herda de tk.Tk
 
         except Exception as erro:
             self.after(0, self._finalizar_com_erro, str(erro))
+
+    def _salvar_resultado_json(self, dados: dict, identificador_documento: str) -> Path:
+        """Salva o dicionário gerado como arquivo .json na pasta Downloads do sistema.
+
+        Args:
+            dados: Dicionário com os campos gerados/extraídos pela IA.
+            identificador_documento: Prefixo identificador do tipo de documento
+                (ex: 'entendimento_objeto').
+
+        Returns:
+            Caminho completo (Path) do arquivo .json salvo em Downloads.
+        """
+        pasta_downloads = obter_pasta_downloads()
+        nome_base = identificador_documento.strip() or "resultado"
+        carimbo_tempo = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+        caminho_saida = pasta_downloads / f"{nome_base}_{carimbo_tempo}.json"
+
+        conteudo_json = json.dumps(dados, indent=2, ensure_ascii=False)
+        caminho_saida.write_text(conteudo_json, encoding="utf-8")
+
+        return caminho_saida
 
     def _finalizar_com_sucesso(self, json_formatado: str, caminho_salvo: Path) -> None:
         """Atualiza a interface após concluir o fluxo sem erros."""
@@ -434,7 +457,6 @@ class AplicacaoAuditoria(tk.Tk): # Herda de tk.Tk
         self._alternar_estado_controles(processando=False)
         self._var_status.set("Falha durante o processamento.")
         messagebox.showerror("Erro na Extração", mensagem_erro)
-
 
 def main() -> None:
     """Inicializa a aplicação gráfica."""
