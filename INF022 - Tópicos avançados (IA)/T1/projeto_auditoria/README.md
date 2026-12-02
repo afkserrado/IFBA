@@ -1,4 +1,4 @@
-# Extrator de Documentos de Auditoria
+# Extrator de Informações para Auditoria
 
 Ferramenta desktop em Python com interface gráfica (Tkinter) desenvolvida para analisar documentos institucionais e normativos de auditoria do Poder Judiciário, extrair informações relevantes e subsidiar a elaboração de seções técnicas (como a seção **Metodologia** do documento **Entendimento do Objeto**) utilizando Modelos de Linguagem de Grande Escala (LLMs) via Ollama.
 
